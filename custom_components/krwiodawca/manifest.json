@@ -1,0 +1,23 @@
+{
+  "domain": "krwiodawca",
+  "name": "Krwiodawca",
+  "codeowners": [
+    "@BastianSoze"
+  ],
+  "config_flow": true,
+  "after_dependencies": [
+    "frontend"
+  ],
+  "dependencies": [
+    "file_upload",
+    "http"
+  ],
+  "documentation": "https://github.com/BastianSoze/krwiodawca",
+  "integration_type": "service",
+  "iot_class": "cloud_polling",
+  "issue_tracker": "https://github.com/BastianSoze/krwiodawca/issues",
+  "requirements": [
+    "beautifulsoup4>=4.12.0"
+  ],
+  "version": "1.1.0"
+}

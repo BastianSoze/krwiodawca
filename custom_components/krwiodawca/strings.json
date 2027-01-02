@@ -1,0 +1,619 @@
+{
+  "title": "Blood donor (Poland)",
+  "config": {
+    "step": {
+      "user": {
+        "title": "Blood donor (Poland)",
+        "menu_options": {
+          "region": "Blood stocks and drives nearby",
+          "donor": "Blood donor",
+          "mail": "E-mail account"
+        }
+      },
+      "region": {
+        "title": "Blood stocks and drives nearby",
+        "description": "Enter only your town and a distance. The municipality, county, voivodeship and its blood centres are set automatically.",
+        "data": {
+          "town": "Town or village",
+          "distance": "Show blood drives within"
+        }
+      },
+      "donor": {
+        "title": "Blood donor",
+        "description": "You can add past donations later in the options or on a dashboard.",
+        "data": {
+          "name": "Name",
+          "sex": "Sex (sets limits and badge thresholds)",
+          "blood_group": "Blood group",
+          "earlier_litres": "Donated earlier",
+          "leave": "Show time off work",
+          "tax": "Show tax relief",
+          "loyalty": "Show loyalty drops and discounts"
+        },
+        "data_description": {
+          "earlier_litres": "Litres of whole blood from your centre's certificate, without the donations you will enter one by one."
+        }
+      },
+      "pick": {
+        "title": "Which place?",
+        "data": {
+          "place": "Place"
+        }
+      },
+      "station": {
+        "title": "Your donation station",
+        "description": "These are the points within your distance from home. The integration will follow changed hours, failures and closed days of the chosen station.",
+        "data": {
+          "station": "Station"
+        }
+      },
+      "period": {
+        "title": "Period and donating blood",
+        "description": "Optional. The reminder is shown at the very top only during the period and 3 days after it.",
+        "data": {
+          "period_info": "Tell me the rules during my period",
+          "period_entity": "Cycle sensor from another integration (optional; the switch works without it)"
+        }
+      },
+      "restore": {
+        "title": "A history copy was found",
+        "description": "A donor with this name was here before. Copy: {file}",
+        "data": {
+          "restore": "Restore donations from the copy"
+        }
+      },
+      "mail": {
+        "title": "E-mail account",
+        "description": "Reports and notifications are sent from this mailbox. The password stays in your Home Assistant. Gmail and Onet need a separate app password; WP, o2 and Interia may need SMTP enabled in the mailbox settings. A test message is sent when you save.",
+        "data": {
+          "email": "E-mail address",
+          "password": "Mailbox or app password"
+        },
+        "sections": {
+          "server": {
+            "name": "Mail server",
+            "description": "Leave empty for Gmail, WP, o2, Onet and Interia; it is set automatically.",
+            "data": {
+              "host": "SMTP server",
+              "port": "Port",
+              "security": "Encryption",
+              "username": "Login, if different from the address"
+            }
+          }
+        }
+      },
+      "reconfigure": {
+        "title": "E-mail account",
+        "description": "Reports and notifications are sent from this mailbox. The password stays in your Home Assistant. Gmail and Onet need a separate app password; WP, o2 and Interia may need SMTP enabled in the mailbox settings. A test message is sent when you save.",
+        "data": {
+          "email": "E-mail address",
+          "password": "Mailbox or app password"
+        },
+        "sections": {
+          "server": {
+            "name": "Mail server",
+            "description": "Leave empty for Gmail, WP, o2, Onet and Interia; it is set automatically.",
+            "data": {
+              "host": "SMTP server",
+              "port": "Port",
+              "security": "Encryption",
+              "username": "Login, if different from the address"
+            }
+          }
+        }
+      }
+    },
+    "error": {
+      "not_found": "No such place. Check the spelling.",
+      "search_failed": "The place search does not respond. Try again shortly.",
+      "bad_email": "This is not a valid e-mail address.",
+      "unknown_server": "The server for this mailbox is not known. Enter it under “Mail server”.",
+      "unencrypted": "Unencrypted mail is allowed only for a server in your home network. Choose SSL/TLS or STARTTLS.",
+      "invalid_auth": "The mailbox rejected the login or password. Check whether it needs an app password.",
+      "cannot_connect": "Could not connect to the mail server, or it rejected the message."
+    },
+    "abort": {
+      "already_configured": "This entry already exists.",
+      "reconfigure_successful": "Saved. A test message is on its way."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Settings",
+        "menu_options": {
+          "remove_donor": "Remove donor",
+          "links": "Station profiles",
+          "import": "Import donations from a file",
+          "export": "Download PDF report or CSV copy",
+          "area": "Town and distance",
+          "notifications": "Notifications",
+          "add": "Add donation",
+          "history": "Donation history",
+          "settings": "Donor settings"
+        }
+      },
+      "notifications": {
+        "title": "Notifications",
+        "data": {
+          "events": "What to send",
+          "notify": "Phones or notification scripts",
+          "email": "E-mail addresses (also for the report)",
+          "in_ha": "Also show in Home Assistant",
+          "time": "Reminder time",
+          "days": "Days before a drive",
+          "threshold": "Shortage: from level",
+          "groups": "Shortage: blood groups"
+        }
+      },
+      "area": {
+        "title": "Town and distance",
+        "description": "Enter only your town and a distance. The municipality, county, voivodeship and its blood centres are set automatically.",
+        "data": {
+          "town": "Town or village",
+          "distance": "Show blood drives within"
+        },
+        "sections": {
+          "extra": {
+            "name": "Additional settings (optional)",
+            "description": "Everything works without changing these.",
+            "data": {
+              "extra_voivodeships": "Additional voivodeships",
+              "extra_towns": "Additional towns with drives",
+              "drive_closed": "Also show closed drives"
+            }
+          }
+        }
+      },
+      "add": {
+        "title": "Add donation",
+        "description": "A future date is saved as a planned donation.",
+        "data": {
+          "day": "Date",
+          "kind": "Type",
+          "ml": "Amount (platelets only for a combined donation)",
+          "plasma_ml": "Plasma amount (combined donation only)",
+          "doses": "Therapeutic doses (platelets only)",
+          "place": "Place"
+        },
+        "data_description": {
+          "doses": "The badge conversion depends on the doses. Usually 1."
+        }
+      },
+      "links": {
+        "title": "Station profiles",
+        "description": "These profiles were found on the centre's official website. You can correct them; an empty field hides a profile. The integration shows links but does not read posts.",
+        "data": {
+          "facebook": "Facebook",
+          "x": "X (Twitter)",
+          "instagram": "Instagram",
+          "youtube": "YouTube"
+        }
+      },
+      "delete": {
+        "title": "Delete this donation?",
+        "description": "{donation}\n\nStatistics, badge, tax relief and dates will change.",
+        "data": {
+          "sure": "Yes, delete this donation"
+        }
+      },
+      "remove_donor": {
+        "title": "Remove donor",
+        "description": "You are removing **{donor}** and their history (donations: {count}). A copy goes to the krwiodawca_kopie folder. Type the donor's name to confirm.",
+        "data": {
+          "name": "Donor name"
+        }
+      },
+      "import": {
+        "title": "Import donations from a file",
+        "description": "Import the exported CSV file or your own with the columns: data, rodzaj, ilość_ml. Optional: osocze_ml, dawki, miejsce. Donations already saved are skipped. {detail}",
+        "data": {
+          "file": "CSV file"
+        }
+      },
+      "history": {
+        "title": "Donation history",
+        "data": {
+          "donation": "Donation"
+        }
+      },
+      "edit": {
+        "title": "Change donation",
+        "data": {
+          "day": "Date",
+          "kind": "Type",
+          "ml": "Amount (platelets only for a combined donation)",
+          "plasma_ml": "Plasma amount (combined donation only)",
+          "doses": "Therapeutic doses (platelets only)",
+          "place": "Place",
+          "delete": "Delete this donation"
+        },
+        "data_description": {
+          "doses": "The badge conversion depends on the doses. Usually 1."
+        }
+      },
+      "settings": {
+        "title": "Donor settings",
+        "data": {
+          "sex": "Sex (sets limits and badge thresholds)",
+          "blood_group": "Blood group",
+          "earlier_litres": "Donated earlier",
+          "leave": "Show time off work",
+          "tax": "Show tax relief",
+          "loyalty": "Show loyalty drops and discounts",
+          "loyalty_start": "Count drops from (when switched on manually)",
+          "loyalty_used": "Drops used",
+          "loyalty_mode": "Loyalty programme",
+          "invited": "Invited new donors"
+        },
+        "data_description": {
+          "earlier_litres": "Litres of whole blood from your centre's certificate, without the donations you will enter one by one.",
+          "loyalty_used": "Drops already exchanged for rewards.",
+          "invited": "People who donated thanks to you in the last year. At most 4 count."
+        }
+      },
+      "pick": {
+        "title": "Which place?",
+        "data": {
+          "place": "Place"
+        }
+      },
+      "station": {
+        "title": "Your donation station",
+        "description": "These are the points within your distance from home. The integration will follow changed hours, failures and closed days of the chosen station.",
+        "data": {
+          "station": "Station"
+        }
+      },
+      "period": {
+        "title": "Period and donating blood",
+        "description": "Optional. The reminder is shown at the very top only during the period and 3 days after it.",
+        "data": {
+          "period_info": "Tell me the rules during my period",
+          "period_entity": "Cycle sensor from another integration (optional; the switch works without it)"
+        }
+      }
+    },
+    "error": {
+      "not_found": "No such place. Check the spelling.",
+      "search_failed": "The place search does not respond. Try again shortly.",
+      "bad_file": "The file could not be read.",
+      "bad_link": "This is not a profile address on this site.",
+      "wrong_name": "The name does not match. Nothing was removed.",
+      "bad_email": "This is not a valid e-mail address.",
+      "no_mail": "Add an e-mail account first: Add integration, Krwiodawca, E-mail account.",
+      "too_soon": "Too soon after the previous donation. You can donate from {first}."
+    },
+    "abort": {
+      "missing": "This donation no longer exists.",
+      "kept": "The donation was kept.",
+      "removed": "Donor removed. The history copy is in the krwiodawca_kopie folder.",
+      "imported": "Done. Donations added: {count}.",
+      "exported": "[PDF report]({pdf})\n\n[CSV copy]({csv})\n\nThe links work for 15 minutes."
+    }
+  },
+  "selector": {
+    "security": {
+      "options": {
+        "ssl": "SSL/TLS",
+        "starttls": "STARTTLS",
+        "none": "No encryption (home server only)"
+      }
+    },
+    "level": {
+      "options": {
+        "critical": "Very low",
+        "low": "Low",
+        "medium": "Medium"
+      }
+    },
+    "sex": {
+      "options": {
+        "female": "Female",
+        "male": "Male"
+      }
+    },
+    "donation_type": {
+      "options": {
+        "whole": "Whole blood",
+        "plasma": "Plasma",
+        "platelets": "Platelets",
+        "platelets_plasma": "Platelets + plasma"
+      }
+    },
+    "loyalty_mode": {
+      "options": {
+        "auto": "Automatic, when a new edition starts",
+        "on": "On",
+        "off": "Off"
+      }
+    },
+    "event": {
+      "options": {
+        "shortage": "Blood shortage",
+        "shortage_end": "End of shortage",
+        "new_drive": "New drive nearby",
+        "drive_soon": "Upcoming drive",
+        "centre_message": "Centre message",
+        "station_change": "Changes at my station",
+        "whole_ready": "Whole blood possible",
+        "plasma_ready": "Plasma possible",
+        "platelets_ready": "Platelets possible",
+        "plan_tomorrow": "Donation tomorrow",
+        "badge_reached": "Badge reached",
+        "tax_time": "Tax relief deadline",
+        "fuel_change": "Fuel discount change",
+        "praise": "Praise for a donation",
+        "loyalty_new": "Loyalty drops are back",
+        "unlocked": "Unlocked discounts and offers"
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "stock": {
+        "name": "Stock {centre}",
+        "state": {
+          "critical": "Very low",
+          "low": "Low",
+          "medium": "Medium",
+          "sufficient": "Sufficient",
+          "high": "High",
+          "stopped": "Collection paused",
+          "plasma_only": "Plasma only",
+          "no_data": "No data"
+        }
+      },
+      "shortages": {
+        "name": "Shortages"
+      },
+      "next_drive": {
+        "name": "Next blood drive"
+      },
+      "drives": {
+        "name": "Blood drives nearby"
+      },
+      "voivodeship": {
+        "name": "Voivodeship"
+      },
+      "station": {
+        "name": "My station",
+        "state": {
+          "normal": "Open as usual",
+          "changed": "Different hours today",
+          "closed": "Closed today",
+          "holiday": "Public holiday, usually closed"
+        }
+      },
+      "last_donation": {
+        "name": "Last donation"
+      },
+      "next_whole": {
+        "name": "Next whole blood"
+      },
+      "next_plasma": {
+        "name": "Next plasma"
+      },
+      "next_platelets": {
+        "name": "Next platelets"
+      },
+      "planned": {
+        "name": "Planned donation"
+      },
+      "total": {
+        "name": "Total donated"
+      },
+      "badge": {
+        "name": "Badge"
+      },
+      "leave": {
+        "name": "Time off work"
+      },
+      "tax_this_year": {
+        "name": "Tax relief this year"
+      },
+      "tax_last_year": {
+        "name": "Tax relief last year"
+      },
+      "drops": {
+        "name": "Loyalty drops"
+      },
+      "fuel": {
+        "name": "Fuel discounts"
+      },
+      "benefits": {
+        "name": "Other discounts and rights"
+      },
+      "praise": {
+        "name": "Praise"
+      },
+      "rules": {
+        "name": "Rules"
+      },
+      "blood_group": {
+        "name": "Blood group"
+      },
+      "period": {
+        "name": "Period and donating",
+        "state": {
+          "none": "No restrictions",
+          "now": "Period now",
+          "after": "Up to 3 days after period",
+          "pregnancy": "Pregnancy or postpartum"
+        }
+      }
+    },
+    "binary_sensor": {
+      "shortage": {
+        "name": "Blood shortage"
+      }
+    },
+    "calendar": {
+      "drives_calendar": {
+        "name": "Blood drives"
+      },
+      "donations": {
+        "name": "Donations"
+      }
+    },
+    "date": {
+      "form_date": {
+        "name": "New donation: date"
+      }
+    },
+    "select": {
+      "form_type": {
+        "name": "New donation: type",
+        "state": {
+          "whole": "Whole blood",
+          "plasma": "Plasma",
+          "platelets": "Platelets",
+          "platelets_plasma": "Platelets + plasma"
+        }
+      },
+      "drive": {
+        "name": "Drive to plan"
+      }
+    },
+    "number": {
+      "amount_whole": {
+        "name": "Whole blood amount"
+      },
+      "amount_plasma": {
+        "name": "Plasma amount"
+      },
+      "amount_platelets": {
+        "name": "Platelets amount"
+      },
+      "amount_extra_plasma": {
+        "name": "Plasma amount with platelets"
+      },
+      "platelet_doses": {
+        "name": "Platelet doses"
+      }
+    },
+    "switch": {
+      "shortage": {
+        "name": "Notify: blood shortage"
+      },
+      "shortage_end": {
+        "name": "Notify: end of shortage"
+      },
+      "new_drive": {
+        "name": "Notify: new drive nearby"
+      },
+      "drive_soon": {
+        "name": "Notify: upcoming drive"
+      },
+      "centre_message": {
+        "name": "Notify: centre message"
+      },
+      "station_change": {
+        "name": "Notify: changes at my station"
+      },
+      "whole_ready": {
+        "name": "Notify: whole blood possible"
+      },
+      "plasma_ready": {
+        "name": "Notify: plasma possible"
+      },
+      "platelets_ready": {
+        "name": "Notify: platelets possible"
+      },
+      "plan_tomorrow": {
+        "name": "Notify: donation tomorrow"
+      },
+      "badge_reached": {
+        "name": "Notify: badge reached"
+      },
+      "tax_time": {
+        "name": "Notify: tax relief deadline"
+      },
+      "fuel_change": {
+        "name": "Notify: fuel discount change"
+      },
+      "praise": {
+        "name": "Notify: praise for a donation"
+      },
+      "loyalty_new": {
+        "name": "Notify: loyalty drops are back"
+      },
+      "unlocked": {
+        "name": "Notify: unlocked discounts and offers"
+      },
+      "period_now": {
+        "name": "I have my period now"
+      }
+    },
+    "button": {
+      "save": {
+        "name": "Save donation"
+      },
+      "confirm": {
+        "name": "Confirm planned donation"
+      },
+      "plan": {
+        "name": "Plan donation"
+      },
+      "cancel_plan": {
+        "name": "Cancel plan"
+      },
+      "export": {
+        "name": "PDF report and copy"
+      },
+      "email_report": {
+        "name": "Send report by e-mail"
+      }
+    }
+  },
+  "services": {
+    "add_donation": {
+      "name": "Add donation",
+      "description": "Saves a donation.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Donor",
+          "description": "Donor entry."
+        },
+        "date": {
+          "name": "Date",
+          "description": "Donation date; a future date means a plan."
+        },
+        "type": {
+          "name": "Type",
+          "description": "Whole blood, plasma or platelets."
+        },
+        "amount": {
+          "name": "Amount",
+          "description": "Amount in ml."
+        },
+        "plasma_amount": {
+          "name": "Plasma amount",
+          "description": "Plasma given together with platelets, in ml."
+        },
+        "doses": {
+          "name": "Doses",
+          "description": "Therapeutic platelet doses."
+        },
+        "place": {
+          "name": "Place",
+          "description": "Donation place."
+        }
+      }
+    },
+    "remove_donation": {
+      "name": "Remove donation",
+      "description": "Removes a donation from the history.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Donor",
+          "description": "Donor entry."
+        },
+        "donation_id": {
+          "name": "Identifier",
+          "description": "The id from the history of the total sensor."
+        }
+      }
+    }
+  }
+}

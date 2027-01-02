@@ -1,0 +1,41 @@
+add_donation:
+  fields:
+    config_entry_id:
+      required: true
+      selector:
+        config_entry:
+          integration: krwiodawca
+    date:
+      required: true
+      selector:
+        date:
+    type:
+      required: true
+      default: whole
+      selector:
+        select:
+          translation_key: donation_type
+          options: [whole, plasma, platelets, platelets_plasma]
+    amount:
+      selector:
+        number: {min: 10, max: 1000, unit_of_measurement: ml}
+    plasma_amount:
+      selector:
+        number: {min: 0, max: 1000, unit_of_measurement: ml}
+    doses:
+      selector:
+        number: {min: 0, max: 3, step: 0.1}
+    place:
+      selector:
+        text:
+remove_donation:
+  fields:
+    config_entry_id:
+      required: true
+      selector:
+        config_entry:
+          integration: krwiodawca
+    donation_id:
+      required: true
+      selector:
+        text:

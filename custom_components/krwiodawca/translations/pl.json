@@ -1,0 +1,619 @@
+{
+  "title": "Krwiodawca",
+  "config": {
+    "step": {
+      "user": {
+        "title": "Krwiodawca",
+        "menu_options": {
+          "region": "Zapasy krwi i akcje w okolicy",
+          "donor": "Dawca krwi",
+          "mail": "Konto e-mail"
+        }
+      },
+      "region": {
+        "title": "Zapasy krwi i akcje w okolicy",
+        "description": "Wpisz tylko miejscowość i odległość. Gmina, powiat, województwo i jego centra krwiodawstwa ustawią się same.",
+        "data": {
+          "town": "Miejscowość",
+          "distance": "Pokaż akcje poboru w odległości do"
+        }
+      },
+      "donor": {
+        "title": "Dawca krwi",
+        "description": "Historię donacji dodasz później w opcjach albo na pulpicie.",
+        "data": {
+          "name": "Imię",
+          "sex": "Płeć (od niej zależą limity i progi odznak)",
+          "blood_group": "Grupa krwi",
+          "earlier_litres": "Oddano wcześniej",
+          "leave": "Pokazuj zwolnienie z pracy",
+          "tax": "Pokazuj ulgę podatkową",
+          "loyalty": "Pokazuj kropelki i zniżki"
+        },
+        "data_description": {
+          "earlier_litres": "Suma w litrach krwi pełnej z zaświadczenia centrum, bez donacji, które wpiszesz pojedynczo."
+        }
+      },
+      "pick": {
+        "title": "Która miejscowość?",
+        "data": {
+          "place": "Miejscowość"
+        }
+      },
+      "station": {
+        "title": "Twoja stacja krwiodawstwa",
+        "description": "To punkty w ustawionej odległości od domu. Dodatek będzie śledzić zmiany godzin, awarie i nieczynne dni wybranej stacji.",
+        "data": {
+          "station": "Stacja"
+        }
+      },
+      "period": {
+        "title": "Okres a oddawanie krwi",
+        "description": "Nieobowiązkowe. Przypomnienie o zasadach pojawi się na samej górze tylko w czasie okresu i 3 dni po nim.",
+        "data": {
+          "period_info": "Informuj o zasadach w czasie okresu",
+          "period_entity": "Czujnik cyklu z innego dodatku (nieobowiązkowo; bez niego używasz przełącznika „Mam teraz okres”)"
+        }
+      },
+      "restore": {
+        "title": "Znaleziono kopię historii",
+        "description": "Dawca o tym imieniu był już wcześniej w dodatku. Kopia: {file}",
+        "data": {
+          "restore": "Przywróć donacje z kopii"
+        }
+      },
+      "mail": {
+        "title": "Konto e-mail",
+        "description": "Z tej skrzynki dodatek wyśle raporty i powiadomienia. Hasło zostaje w Twoim Home Assistant. Gmail i Onet wymagają osobnego hasła do aplikacji, a WP, o2 i Interia mogą wymagać włączenia SMTP w ustawieniach poczty. Po zapisaniu przyjdzie wiadomość próbna.",
+        "data": {
+          "email": "Adres e-mail",
+          "password": "Hasło do poczty lub hasło aplikacji"
+        },
+        "sections": {
+          "server": {
+            "name": "Serwer poczty",
+            "description": "Dla Gmaila, WP, o2, Onetu i Interii zostaw puste, dodatek ustawi go sam.",
+            "data": {
+              "host": "Serwer SMTP",
+              "port": "Port",
+              "security": "Szyfrowanie",
+              "username": "Login, jeśli inny niż adres"
+            }
+          }
+        }
+      },
+      "reconfigure": {
+        "title": "Konto e-mail",
+        "description": "Z tej skrzynki dodatek wyśle raporty i powiadomienia. Hasło zostaje w Twoim Home Assistant. Gmail i Onet wymagają osobnego hasła do aplikacji, a WP, o2 i Interia mogą wymagać włączenia SMTP w ustawieniach poczty. Po zapisaniu przyjdzie wiadomość próbna.",
+        "data": {
+          "email": "Adres e-mail",
+          "password": "Hasło do poczty lub hasło aplikacji"
+        },
+        "sections": {
+          "server": {
+            "name": "Serwer poczty",
+            "description": "Dla Gmaila, WP, o2, Onetu i Interii zostaw puste, dodatek ustawi go sam.",
+            "data": {
+              "host": "Serwer SMTP",
+              "port": "Port",
+              "security": "Szyfrowanie",
+              "username": "Login, jeśli inny niż adres"
+            }
+          }
+        }
+      }
+    },
+    "error": {
+      "not_found": "Nie ma takiej miejscowości. Sprawdź pisownię.",
+      "search_failed": "Wyszukiwarka miejscowości nie odpowiada. Spróbuj za chwilę.",
+      "bad_email": "To nie jest poprawny adres e-mail.",
+      "unknown_server": "Nie znam serwera tej skrzynki. Wpisz go w części „Serwer poczty”.",
+      "unencrypted": "Bez szyfrowania można korzystać tylko z serwera w sieci domowej. Wybierz SSL/TLS albo STARTTLS.",
+      "invalid_auth": "Skrzynka odrzuciła login lub hasło. Sprawdź, czy nie potrzebuje hasła aplikacji.",
+      "cannot_connect": "Nie udało się połączyć z serwerem poczty albo odrzucił wiadomość."
+    },
+    "abort": {
+      "already_configured": "Ten wpis już istnieje.",
+      "reconfigure_successful": "Zapisano. Wiadomość próbna jest w drodze."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Ustawienia",
+        "menu_options": {
+          "remove_donor": "Usuń dawcę",
+          "links": "Profile stacji w sieci",
+          "import": "Wczytaj donacje z pliku",
+          "export": "Pobierz raport PDF lub kopię CSV",
+          "area": "Miejscowość i odległość",
+          "notifications": "Powiadomienia",
+          "add": "Dodaj donację",
+          "history": "Historia donacji",
+          "settings": "Ustawienia dawcy"
+        }
+      },
+      "notifications": {
+        "title": "Powiadomienia",
+        "data": {
+          "events": "Co chcesz dostawać",
+          "notify": "Telefony lub skrypty powiadomień",
+          "email": "Adresy e-mail (także na raport)",
+          "in_ha": "Pokazuj też w Home Assistant",
+          "time": "Godzina przypomnień",
+          "days": "Ile dni przed akcją przypomnieć",
+          "threshold": "Brak krwi: od jakiego poziomu",
+          "groups": "Brak krwi: które grupy"
+        }
+      },
+      "area": {
+        "title": "Miejscowość i odległość",
+        "description": "Wpisz tylko miejscowość i odległość. Gmina, powiat, województwo i jego centra krwiodawstwa ustawią się same.",
+        "data": {
+          "town": "Miejscowość",
+          "distance": "Pokaż akcje poboru w odległości do"
+        },
+        "sections": {
+          "extra": {
+            "name": "Dodatkowe ustawienia (nieobowiązkowe)",
+            "description": "Działa też bez zmian w tej części.",
+            "data": {
+              "extra_voivodeships": "Dodatkowe województwa",
+              "extra_towns": "Dodatkowe miejscowości z akcjami",
+              "drive_closed": "Pokazuj też akcje zamknięte"
+            }
+          }
+        }
+      },
+      "add": {
+        "title": "Dodaj donację",
+        "description": "Data w przyszłości zapisze się jako planowana donacja.",
+        "data": {
+          "day": "Data",
+          "kind": "Rodzaj",
+          "ml": "Ilość (przy płytkach z osoczem: same płytki)",
+          "plasma_ml": "Ilość osocza (tylko przy płytkach z osoczem)",
+          "doses": "Dawki terapeutyczne (tylko płytki)",
+          "place": "Miejsce"
+        },
+        "data_description": {
+          "doses": "Od liczby dawek zależy przelicznik do odznaki. Zwykle 1."
+        }
+      },
+      "links": {
+        "title": "Profile stacji w sieci",
+        "description": "Te profile dodatek znalazł na oficjalnej stronie centrum. Możesz je poprawić, a puste pole ukrywa profil. Dodatek pokazuje linki, ale nie czyta postów.",
+        "data": {
+          "facebook": "Facebook",
+          "x": "X (Twitter)",
+          "instagram": "Instagram",
+          "youtube": "YouTube"
+        }
+      },
+      "delete": {
+        "title": "Na pewno usunąć donację?",
+        "description": "{donation}\n\nZmienią się statystyki, odznaka, ulga i terminy.",
+        "data": {
+          "sure": "Tak, usuń tę donację"
+        }
+      },
+      "remove_donor": {
+        "title": "Usuń dawcę",
+        "description": "Usuwasz dawcę **{donor}** i jego historię (donacji: {count}). Kopia trafi do folderu krwiodawca_kopie. Żeby potwierdzić, wpisz imię dawcy.",
+        "data": {
+          "name": "Imię dawcy"
+        }
+      },
+      "import": {
+        "title": "Wczytaj donacje z pliku",
+        "description": "Wczytaj plik CSV z eksportu albo własny z kolumnami: data, rodzaj, ilość_ml. Możesz dodać: osocze_ml, dawki, miejsce. Donacje już zapisane zostaną pominięte. {detail}",
+        "data": {
+          "file": "Plik CSV"
+        }
+      },
+      "history": {
+        "title": "Historia donacji",
+        "data": {
+          "donation": "Donacja"
+        }
+      },
+      "edit": {
+        "title": "Zmień donację",
+        "data": {
+          "day": "Data",
+          "kind": "Rodzaj",
+          "ml": "Ilość (przy płytkach z osoczem: same płytki)",
+          "plasma_ml": "Ilość osocza (tylko przy płytkach z osoczem)",
+          "doses": "Dawki terapeutyczne (tylko płytki)",
+          "place": "Miejsce",
+          "delete": "Usuń tę donację"
+        },
+        "data_description": {
+          "doses": "Od liczby dawek zależy przelicznik do odznaki. Zwykle 1."
+        }
+      },
+      "settings": {
+        "title": "Ustawienia dawcy",
+        "data": {
+          "sex": "Płeć (od niej zależą limity i progi odznak)",
+          "blood_group": "Grupa krwi",
+          "earlier_litres": "Oddano wcześniej",
+          "leave": "Pokazuj zwolnienie z pracy",
+          "tax": "Pokazuj ulgę podatkową",
+          "loyalty": "Pokazuj kropelki i zniżki",
+          "loyalty_start": "Licz kropelki od (gdy program włączony ręcznie)",
+          "loyalty_used": "Kropelki wykorzystane",
+          "loyalty_mode": "Program kropelek",
+          "invited": "Zaproszeni nowi dawcy"
+        },
+        "data_description": {
+          "earlier_litres": "Suma w litrach krwi pełnej z zaświadczenia centrum, bez donacji, które wpiszesz pojedynczo.",
+          "loyalty_used": "Liczba kropelek wymienionych już na nagrody.",
+          "invited": "Osoby, które oddały krew dzięki Tobie w ostatnim roku. Liczą się najwyżej 4."
+        }
+      },
+      "pick": {
+        "title": "Która miejscowość?",
+        "data": {
+          "place": "Miejscowość"
+        }
+      },
+      "station": {
+        "title": "Twoja stacja krwiodawstwa",
+        "description": "To punkty w ustawionej odległości od domu. Dodatek będzie śledzić zmiany godzin, awarie i nieczynne dni wybranej stacji.",
+        "data": {
+          "station": "Stacja"
+        }
+      },
+      "period": {
+        "title": "Okres a oddawanie krwi",
+        "description": "Nieobowiązkowe. Przypomnienie o zasadach pojawi się na samej górze tylko w czasie okresu i 3 dni po nim.",
+        "data": {
+          "period_info": "Informuj o zasadach w czasie okresu",
+          "period_entity": "Czujnik cyklu z innego dodatku (nieobowiązkowo; bez niego używasz przełącznika „Mam teraz okres”)"
+        }
+      }
+    },
+    "error": {
+      "not_found": "Nie ma takiej miejscowości. Sprawdź pisownię.",
+      "search_failed": "Wyszukiwarka miejscowości nie odpowiada. Spróbuj za chwilę.",
+      "bad_file": "Nie udało się wczytać pliku.",
+      "bad_link": "To nie jest adres profilu w tym serwisie.",
+      "wrong_name": "Imię się nie zgadza. Nic nie zostało usunięte.",
+      "bad_email": "To nie jest poprawny adres e-mail.",
+      "no_mail": "Najpierw dodaj konto e-mail: Dodaj integrację, Krwiodawca, Konto e-mail.",
+      "too_soon": "Za wcześnie po poprzedniej donacji. Możesz oddać od {first}."
+    },
+    "abort": {
+      "missing": "Tej donacji już nie ma.",
+      "kept": "Donacja została, nic nie usunięto.",
+      "removed": "Dawca usunięty. Kopia historii jest w folderze krwiodawca_kopie.",
+      "imported": "Gotowe. Dodano donacji: {count}.",
+      "exported": "[Raport PDF]({pdf})\n\n[Kopia CSV]({csv})\n\nLinki działają 15 minut."
+    }
+  },
+  "selector": {
+    "security": {
+      "options": {
+        "ssl": "SSL/TLS",
+        "starttls": "STARTTLS",
+        "none": "Bez szyfrowania (tylko serwer w domu)"
+      }
+    },
+    "level": {
+      "options": {
+        "critical": "Bardzo niski",
+        "low": "Niski",
+        "medium": "Średni"
+      }
+    },
+    "sex": {
+      "options": {
+        "female": "Kobieta",
+        "male": "Mężczyzna"
+      }
+    },
+    "donation_type": {
+      "options": {
+        "whole": "Krew pełna",
+        "plasma": "Osocze",
+        "platelets": "Płytki krwi",
+        "platelets_plasma": "Płytki + osocze"
+      }
+    },
+    "loyalty_mode": {
+      "options": {
+        "auto": "Automatycznie, gdy ruszy nowa edycja",
+        "on": "Włączony",
+        "off": "Wyłączony"
+      }
+    },
+    "event": {
+      "options": {
+        "shortage": "Brak krwi",
+        "shortage_end": "Koniec braku krwi",
+        "new_drive": "Nowa akcja w pobliżu",
+        "drive_soon": "Zbliżająca się akcja",
+        "centre_message": "Komunikat centrum",
+        "station_change": "Zmiany w mojej stacji",
+        "whole_ready": "Można oddać krew",
+        "plasma_ready": "Można oddać osocze",
+        "platelets_ready": "Można oddać płytki",
+        "plan_tomorrow": "Jutro donacja",
+        "badge_reached": "Zdobyta odznaka",
+        "tax_time": "Termin ulgi w PIT",
+        "fuel_change": "Zmiana zniżek na paliwo",
+        "praise": "Pochwała za donację",
+        "loyalty_new": "Powrót kropelek",
+        "unlocked": "Odblokowane zniżki i oferty"
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "stock": {
+        "name": "Zapasy {centre}",
+        "state": {
+          "critical": "Bardzo niski",
+          "low": "Niski",
+          "medium": "Średni",
+          "sufficient": "Wystarczający",
+          "high": "Wysoki",
+          "stopped": "Pobór wstrzymany",
+          "plasma_only": "Tylko osocze",
+          "no_data": "Brak danych"
+        }
+      },
+      "shortages": {
+        "name": "Braki krwi"
+      },
+      "next_drive": {
+        "name": "Najbliższa akcja"
+      },
+      "drives": {
+        "name": "Akcje w okolicy"
+      },
+      "voivodeship": {
+        "name": "Województwo"
+      },
+      "station": {
+        "name": "Moja stacja",
+        "state": {
+          "normal": "Pracuje bez zmian",
+          "changed": "Dziś inne godziny",
+          "closed": "Dziś nieczynna",
+          "holiday": "Święto, zwykle nieczynna"
+        }
+      },
+      "last_donation": {
+        "name": "Ostatnia donacja"
+      },
+      "next_whole": {
+        "name": "Następna krew pełna"
+      },
+      "next_plasma": {
+        "name": "Następne osocze"
+      },
+      "next_platelets": {
+        "name": "Następne płytki"
+      },
+      "planned": {
+        "name": "Planowana donacja"
+      },
+      "total": {
+        "name": "Oddano łącznie"
+      },
+      "badge": {
+        "name": "Odznaka"
+      },
+      "leave": {
+        "name": "Zwolnienie z pracy"
+      },
+      "tax_this_year": {
+        "name": "Ulga podatkowa w tym roku"
+      },
+      "tax_last_year": {
+        "name": "Ulga podatkowa za zeszły rok"
+      },
+      "drops": {
+        "name": "Kropelki"
+      },
+      "fuel": {
+        "name": "Zniżki na paliwo"
+      },
+      "benefits": {
+        "name": "Inne zniżki i uprawnienia"
+      },
+      "praise": {
+        "name": "Pochwała"
+      },
+      "rules": {
+        "name": "Zasady"
+      },
+      "blood_group": {
+        "name": "Grupa krwi"
+      },
+      "period": {
+        "name": "Okres a donacja",
+        "state": {
+          "none": "Bez ograniczeń",
+          "now": "Trwa okres",
+          "after": "Do 3 dni po okresie",
+          "pregnancy": "Ciąża lub czas po porodzie"
+        }
+      }
+    },
+    "binary_sensor": {
+      "shortage": {
+        "name": "Brakuje krwi"
+      }
+    },
+    "calendar": {
+      "drives_calendar": {
+        "name": "Akcje poboru krwi"
+      },
+      "donations": {
+        "name": "Donacje"
+      }
+    },
+    "date": {
+      "form_date": {
+        "name": "Nowa donacja: data"
+      }
+    },
+    "select": {
+      "form_type": {
+        "name": "Nowa donacja: rodzaj",
+        "state": {
+          "whole": "Krew pełna",
+          "plasma": "Osocze",
+          "platelets": "Płytki krwi",
+          "platelets_plasma": "Płytki + osocze"
+        }
+      },
+      "drive": {
+        "name": "Akcja do zaplanowania"
+      }
+    },
+    "number": {
+      "amount_whole": {
+        "name": "Ilość krwi pełnej"
+      },
+      "amount_plasma": {
+        "name": "Ilość osocza"
+      },
+      "amount_platelets": {
+        "name": "Ilość płytek"
+      },
+      "amount_extra_plasma": {
+        "name": "Ilość osocza przy płytkach"
+      },
+      "platelet_doses": {
+        "name": "Dawki płytek"
+      }
+    },
+    "switch": {
+      "shortage": {
+        "name": "Powiadom: brak krwi"
+      },
+      "shortage_end": {
+        "name": "Powiadom: koniec braku krwi"
+      },
+      "new_drive": {
+        "name": "Powiadom: nowa akcja w pobliżu"
+      },
+      "drive_soon": {
+        "name": "Powiadom: zbliżająca się akcja"
+      },
+      "centre_message": {
+        "name": "Powiadom: komunikat centrum"
+      },
+      "station_change": {
+        "name": "Powiadom: zmiany w mojej stacji"
+      },
+      "whole_ready": {
+        "name": "Powiadom: można oddać krew"
+      },
+      "plasma_ready": {
+        "name": "Powiadom: można oddać osocze"
+      },
+      "platelets_ready": {
+        "name": "Powiadom: można oddać płytki"
+      },
+      "plan_tomorrow": {
+        "name": "Powiadom: jutro donacja"
+      },
+      "badge_reached": {
+        "name": "Powiadom: zdobyta odznaka"
+      },
+      "tax_time": {
+        "name": "Powiadom: termin ulgi w PIT"
+      },
+      "fuel_change": {
+        "name": "Powiadom: zmiana zniżek na paliwo"
+      },
+      "praise": {
+        "name": "Powiadom: pochwała za donację"
+      },
+      "loyalty_new": {
+        "name": "Powiadom: powrót kropelek"
+      },
+      "unlocked": {
+        "name": "Powiadom: odblokowane zniżki i oferty"
+      },
+      "period_now": {
+        "name": "Mam teraz okres"
+      }
+    },
+    "button": {
+      "save": {
+        "name": "Zapisz donację"
+      },
+      "confirm": {
+        "name": "Potwierdź planowaną donację"
+      },
+      "plan": {
+        "name": "Zaplanuj donację"
+      },
+      "cancel_plan": {
+        "name": "Odwołaj plan"
+      },
+      "export": {
+        "name": "Raport PDF i kopia"
+      },
+      "email_report": {
+        "name": "Wyślij raport e-mailem"
+      }
+    }
+  },
+  "services": {
+    "add_donation": {
+      "name": "Dodaj donację",
+      "description": "Zapisuje donację dawcy.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Dawca",
+          "description": "Wpis dawcy."
+        },
+        "date": {
+          "name": "Data",
+          "description": "Data donacji; przyszła oznacza plan."
+        },
+        "type": {
+          "name": "Rodzaj",
+          "description": "Krew pełna, osocze lub płytki."
+        },
+        "amount": {
+          "name": "Ilość",
+          "description": "Ilość w ml."
+        },
+        "plasma_amount": {
+          "name": "Ilość osocza",
+          "description": "Osocze oddane razem z płytkami, w ml."
+        },
+        "doses": {
+          "name": "Dawki",
+          "description": "Dawki terapeutyczne płytek."
+        },
+        "place": {
+          "name": "Miejsce",
+          "description": "Miejsce donacji."
+        }
+      }
+    },
+    "remove_donation": {
+      "name": "Usuń donację",
+      "description": "Usuwa donację z historii.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Dawca",
+          "description": "Wpis dawcy."
+        },
+        "donation_id": {
+          "name": "Identyfikator",
+          "description": "Pole id z historii w sensorze „Oddano łącznie”."
+        }
+      }
+    }
+  }
+}
