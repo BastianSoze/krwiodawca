@@ -24,5 +24,4 @@ class FormDate(DonorEntity, DateEntity):
         return self.donor.form["day"]
 
     async def async_set_value(self, value: date) -> None:
-        self.donor.form["day"] = value
-        self.async_write_ha_state()
+        self.donor.set_form("day", value)

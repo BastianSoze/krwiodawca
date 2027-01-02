@@ -49,10 +49,10 @@ class ConfirmButton(DonorEntity, ButtonEntity):
 
 
 class PlanButton(DonorEntity, ButtonEntity):
-    """Planuje donację na wybranej akcji."""
+    """Planuje donację na wybranej akcji albo w dniu z formularza."""
 
     async def async_press(self) -> None:
-        await self.donor.async_plan_drive()
+        await self.donor.async_plan()
 
 
 class CancelButton(DonorEntity, ButtonEntity):

@@ -26,12 +26,11 @@ class FormKind(DonorEntity, SelectEntity):
         return self.donor.form["kind"]
 
     async def async_select_option(self, option: str) -> None:
-        self.donor.form["kind"] = option
-        self.donor.refresh()
+        self.donor.set_form("kind", option)
 
 
 class DriveChoice(DonorEntity, SelectEntity):
-    """Akcja w pobliżu, którą można zaplanować jednym przyciskiem."""
+    """Akcja w pobliżu; wybór ustawia datę i rodzaj w formularzu."""
 
     _unrecorded_attributes = frozenset({"options"})
 
@@ -45,5 +44,4 @@ class DriveChoice(DonorEntity, SelectEntity):
         return chosen if chosen in self.donor.drive_choices() else None
 
     async def async_select_option(self, option: str) -> None:
-        self.donor.form["drive"] = option
-        self.async_write_ha_state()
+        self.donor.choose_drive(option)

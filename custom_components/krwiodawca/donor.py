@@ -76,7 +76,7 @@ class DonorData:
         self.hass = hass
         self.entry = entry
         self.donations: list[rules.Donation] = []
-        self.form: dict[str, Any] = {"day": dt_util.now().date(), "kind": WHOLE}
+        self.form: dict[str, Any] = {"day": dt_util.now().date(), "kind": WHOLE, "drive": None}
         self.amounts: dict[str, float] = {**DEFAULT_ML, "extra_plasma": DEFAULT_EXTRA_PLASMA, "doses": 1}
         self._store: Store[dict[str, Any]] = Store(hass, 1, f"{DOMAIN}.{entry.entry_id}")
         self._reminded: dict[str, str] = {}
@@ -169,30 +169,31 @@ class DonorData:
         self._check_gaps(donation)
 
     @callback
-    def _check_gaps(self, donation: rules.Donation) -> None:
-        """Odbytej donacji nie blokuje, bo to historia, ale za krótka przerwa bywa pomyłką w dacie."""
+    def _check_gaps(self, donation: rules.Donation | None = None) -> None:
+        """Odbytej donacji nie blokuje, bo to historia, ale za krótka przerwa bywa pomyłką w dacie. Poprawka usuwa ostrzeżenie."""
         name, tag = self.entry.title, f"{DOMAIN}_{self.entry.entry_id}"
-        if not donation.planned:  # dopisana wstecz może też wypaść za blisko następnej
-            for done in (d for d in self.donations if not d.planned and d.day >= donation.day):
-                if not (first := rules.too_soon(done, self.donations, self.sex)):
-                    continue
-                persistent_notification.async_create(
-                    self.hass,
-                    f"Historia jest zapisana, ale przerwa przed donacją z {done.day:%d.%m.%Y} ({TYPE_PL[done.kind]}) wygląda "
-                    f"na za krótką: według przepisów można było oddać od {first:%d.%m.%Y}. Sprawdź daty i rodzaje.",
-                    f"{name}: sprawdź datę donacji",
-                    f"{tag}_gap",
-                )
-                break
-        if plan := self.planned:
-            if first := rules.too_soon(plan, self.donations, self.sex):
-                persistent_notification.async_create(
-                    self.hass,
-                    f"Plan na {plan.day:%d.%m.%Y} ({TYPE_PL[plan.kind]}) wypada teraz za wcześnie. "
-                    f"Po zapisanej donacji możesz oddać {TYPE_ACC[plan.kind]} od {first:%d.%m.%Y}. Zmień albo odwołaj plan.",
-                    f"{name}: plan jest za wcześnie",
-                    f"{tag}_plan",
-                )
+        close = [(d, first) for d in self.donations if not d.planned and (first := rules.too_soon(d, self.donations, self.sex))]
+        if not close:
+            persistent_notification.async_dismiss(self.hass, f"{tag}_gap")
+        elif donation and not donation.planned and (new := [c for c in close if c[0].day >= donation.day]):
+            done, first = new[0]  # dopisana wstecz może też wypaść za blisko następnej
+            persistent_notification.async_create(
+                self.hass,
+                f"Historia jest zapisana, ale przerwa przed donacją z {done.day:%d.%m.%Y} ({TYPE_PL[done.kind]}) wygląda "
+                f"na za krótką: według przepisów można było oddać od {first:%d.%m.%Y}. Sprawdź daty i rodzaje.",
+                f"{name}: sprawdź datę donacji",
+                f"{tag}_gap",
+            )
+        if (plan := self.planned) and (first := rules.too_soon(plan, self.donations, self.sex)):
+            persistent_notification.async_create(
+                self.hass,
+                f"Plan na {plan.day:%d.%m.%Y} ({TYPE_PL[plan.kind]}) wypada teraz za wcześnie. "
+                f"Po zapisanej donacji możesz oddać {TYPE_ACC[plan.kind]} od {first:%d.%m.%Y}. Zmień albo odwołaj plan.",
+                f"{name}: plan jest za wcześnie",
+                f"{tag}_plan",
+            )
+        else:
+            persistent_notification.async_dismiss(self.hass, f"{tag}_plan")
 
     @property
     def voivodeship(self) -> str | None:
@@ -219,13 +220,33 @@ class DonorData:
                     result.setdefault(text[:200], (drive.day, f"{place}, {drive.hours}".strip(", ")))
         return result
 
-    async def async_plan_drive(self) -> None:
-        """Zapisuje wybraną akcję jako planowaną donację krwi pełnej."""
-        chosen = self.drive_choices().get(self.form.get("drive") or "")
-        if not chosen:
-            raise ServiceValidationError("Najpierw wybierz akcję z listy")
-        day, place = chosen
-        await self.async_put(rules.Donation(day, WHOLE, int(self.amounts[WHOLE]), place=place, planned=True))
+    @callback
+    def choose_drive(self, option: str) -> None:
+        """Wybrana akcja wypełnia formularz: dzień akcji i krew pełną, bo tylko ją oddaje się w terenie."""
+        if chosen := self.drive_choices().get(option):
+            self.form.update(drive=option, day=chosen[0], kind=WHOLE)
+            self.refresh()
+
+    @callback
+    def set_form(self, key: str, value: Any) -> None:
+        """Ręczna zmiana dnia albo rodzaju rezygnuje z wybranej akcji."""
+        if self.form[key] != value:
+            self.form.update({key: value, "drive": None})
+        self.refresh()
+
+    async def async_plan(self) -> None:
+        """Planuje donację z formularza: na wybranej akcji albo w ustawionym dniu."""
+        day, drive = self.form["day"], self.form.get("drive")
+        if drive and drive not in self.drive_choices():
+            self.set_form("day", dt_util.now().date())
+            raise ServiceValidationError("Tej akcji nie ma już na liście. Wybierz inną")
+        if not drive and day <= dt_util.now().date():
+            raise ServiceValidationError("Wybierz akcję z listy albo ustaw datę w przyszłości")
+        plan = self.from_form()
+        plan.planned = True
+        await self.async_put(plan)
+        self.form.update(day=dt_util.now().date(), drive=None)
+        self.refresh()
 
     async def async_import(self, donations: list[rules.Donation]) -> int:
         """Dopisuje donacje z pliku, pomijając już znane; zwraca liczbę dodanych."""
@@ -245,6 +266,7 @@ class DonorData:
             kind,
             int(amounts[PLATELETS if combo else kind]),
             amounts["doses"],
+            place=chosen[1] if (chosen := self.drive_choices().get(self.form.get("drive") or "")) else "",
             plasma_ml=int(amounts["extra_plasma"]) if combo else 0,
         )
 
@@ -261,6 +283,7 @@ class DonorData:
         self.donations = left
         await self._save()
         await self.async_check_level()
+        self._check_gaps()
         return True
 
     @property
@@ -277,6 +300,7 @@ class DonorData:
         await self._save()
         await self._celebrate(before, plan)
         await self.async_check_level()
+        self._check_gaps()
         return True
 
     def next_dates(self, today: date) -> dict[str, date | None]:

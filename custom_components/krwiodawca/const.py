@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 DOMAIN = "krwiodawca"
-VERSION = "1.1.0"
+VERSION = "1.1.1"
 USER_AGENT = f"HomeAssistant-Krwiodawca/{VERSION}"
 
 URL_STOCK = "https://krew.info/zapasy/"

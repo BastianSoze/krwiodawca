@@ -28,7 +28,7 @@ Krwiodawca pilnuje terminów kolejnych donacji, liczy litry, odznaki i ulgę pod
 - zapasy krwi w Twoim województwie i alerty o brakach
 - akcje poboru w wybranej odległości od domu, także w kalendarzu
 - wybrana stacja: adres, godziny, telefon, profile w sieci i komunikaty o zmianach, awariach i dniach nieczynnych
-- planowanie donacji na wybranej akcji
+- planowanie donacji na wybranej akcji albo w dowolnym dniu
 
 **Wygoda**
 - każde powiadomienie włączasz osobno: w Home Assistant, na telefonie, e-mailem albo przez własny skrypt

@@ -878,3 +878,67 @@ async def test_report_card(hass, hass_client_no_auth):
     for path in ("/krwiodawca/../__init__.py", "/krwiodawca/%2e%2e/const.py", "/krwiodawca/const.py", f"/api/krwiodawca/{j.entry_id}/donacje.pdf", f"/api/krwiodawca/{j.entry_id}/donacje.csv?authSig=zly"):
         assert (await web.get(path)).status in (401, 403, 404), path
     assert await hass.config_entries.async_unload(j.entry_id)
+
+async def test_plan_button(hass, aioclient_mock, freezer):
+    """Zaplanuj działa z akcją z listy i z samą datą, a bez nich mówi, czego brakuje."""
+    await hass.config.async_set_time_zone("Europe/Warsaw"); freezer.move_to("2027-01-02 09:00:00+00:00"); mock(aioclient_mock)
+    r = MockConfigEntry(domain=DOMAIN, title="O", data={"kind":"region"}, options={"home":{"latitude":51.10,"longitude":22.5},"distance":40,"events":[]}); r.add_to_hass(hass)
+    j = MockConfigEntry(domain=DOMAIN, title="Jan", data={"kind":"donor"}, options={"sex":MALE,"events":[]}); j.add_to_hass(hass)
+    with patch("custom_components.krwiodawca.coordinator.GEOCODE_PAUSE", 0):
+        assert await hass.config_entries.async_setup(r.entry_id); await hass.async_block_till_done(wait_background_tasks=True)
+    if j.state.value == "not_loaded": assert await hass.config_entries.async_setup(j.entry_id)
+    await hass.async_block_till_done(wait_background_tasks=True); dd = j.runtime_data; E = lambda p, k: f"{p}.krwiodawca_jan_{k}"; st = lambda p, k: hass.states.get(E(p, k))
+    async def call(d_, s_, k, **x): await hass.services.async_call(d_, s_, {"entity_id":E(d_, k), **x}, blocking=True); await hass.async_block_till_done()
+    with pytest.raises(Exception, match="Wybierz akcję z listy albo ustaw datę"): await call("button","press","plan")
+    # sama data
+    await call("select","select_option","form_type",option=PLASMA); await call("date","set_value","form_date",date="2027-01-20"); await call("button","press","plan")
+    assert st("sensor","planned").state == "2027-01-20" and dd.planned.kind == PLASMA and dd.planned.place == "" and st("date","form_date").state == "2027-01-02"
+    with pytest.raises(Exception, match="Wybierz akcję"): await call("button","press","plan")  # drugie naciśnięcie nie tworzy niczego nowego
+    assert st("sensor","planned").state == "2027-01-20" and len(dd.donations) == 1
+    # akcja z listy ustawia datę i rodzaj
+    opt = st("select","drive").attributes["options"][0]; await call("select","select_option","drive",option=opt); day = st("date","form_date").state
+    assert st("select","drive").state == opt and st("select","form_type").state == WHOLE and f"{day[8:]}.{day[5:7]}" == opt[:5]
+    await call("button","press","plan"); assert st("sensor","planned").state == day and dd.planned.place and len(dd.donations) == 1 and st("select","drive").state == "unknown"
+    # zmiana daty rezygnuje z akcji; akcja, która zniknęła, nie tworzy planu
+    await call("select","select_option","drive",option=opt); await call("date","set_value","form_date",date="2027-03-03"); assert st("select","drive").state == "unknown"
+    await call("select","select_option","drive",option=opt)
+    with patch.object(type(dd), "drive_choices", return_value={}), pytest.raises(Exception, match="nie ma już na liście"): await call("button","press","plan")
+    await call("button","press","cancel_plan"); assert st("sensor","planned").state == "unknown" and not dd.donations
+    # ostrzeżenia znikają po poprawce
+    notes = lambda: [k.rpartition("_")[2] for k in hass.data.get("persistent_notification", {})]
+    await dd.async_put(D(d(2027,1,20),PLASMA,600)); w = D(d(2027,1,2),WHOLE,450); await dd.async_put(w); assert notes() == ["plan"]
+    await dd.async_remove(w.id); assert notes() == []
+    a, b = D(d(2026,12,1),PLASMA,600), D(d(2026,12,5),PLASMA,600); await dd.async_put(a); await dd.async_put(b); assert notes() == ["gap"]
+    b.day = d(2026,12,15); await dd.async_put(b); assert notes() == []
+    for e in (j, r): assert await hass.config_entries.async_unload(e.entry_id)
+
+async def test_random_clicks(hass, aioclient_mock, freezer):
+    """Losowe używanie wszystkich encji dawcy: dane pozostają spójne, a jedyne błędy to czytelne komunikaty."""
+    import random
+    from homeassistant.exceptions import ServiceValidationError
+    await hass.config.async_set_time_zone("Europe/Warsaw"); mock(aioclient_mock); rnd = random.Random(int(__import__("os").environ.get("SEED", 5)))
+    for sex in (MALE, FEMALE):
+        freezer.move_to("2027-01-02 09:00:00+00:00"); j = MockConfigEntry(domain=DOMAIN, title=f"Jan {sex}", data={"kind":"donor"}, options={"sex":sex,"events":[],"in_ha":True,"period_info":True}); j.add_to_hass(hass)
+        assert await hass.config_entries.async_setup(j.entry_id); await hass.async_block_till_done(wait_background_tasks=True)
+        for step in range(250):
+            dd = j.runtime_data; today = dt_util.now().date(); n = f"jan_{sex}"
+            act = rnd.choice(["save","plan","confirm","cancel_plan","date","date","kind","amount","doses","remove","time","reload","calendar"])
+            try:
+                if act in ("save","plan","confirm","cancel_plan"): await hass.services.async_call("button","press",{"entity_id":f"button.krwiodawca_{n}_{act}"},blocking=True)
+                elif act == "date": await hass.services.async_call("date","set_value",{"entity_id":f"date.krwiodawca_{n}_form_date","date":(today + timedelta(rnd.randint(-400, 120))).isoformat()},blocking=True)
+                elif act == "kind": await hass.services.async_call("select","select_option",{"entity_id":f"select.krwiodawca_{n}_form_type","option":rnd.choice(KINDS)},blocking=True)
+                elif act == "amount": await hass.services.async_call("number","set_value",{"entity_id":f"number.krwiodawca_{n}_amount_{rnd.choice([WHOLE, PLASMA, PLATELETS, 'extra_plasma'])}","value":rnd.randint(1, 1000)},blocking=True)
+                elif act == "doses": await hass.services.async_call("number","set_value",{"entity_id":f"number.krwiodawca_{n}_platelet_doses","value":rnd.randint(1, 30) / 10},blocking=True)
+                elif act == "remove" and dd.donations: await hass.services.async_call(DOMAIN,"remove_donation",{"config_entry_id":j.entry_id,"donation_id":rnd.choice(dd.donations).id},blocking=True)
+                elif act == "time": freezer.tick(86400 * rnd.randint(1, 9)); async_fire_time_changed(hass)
+                elif act == "reload": assert await hass.config_entries.async_reload(j.entry_id)
+                elif act == "calendar": await hass.services.async_call("calendar","get_events",{"entity_id":f"calendar.krwiodawca_{n}_donations","start_date_time":"2025-01-01 00:00:00","end_date_time":"2030-01-01 00:00:00"},blocking=True,return_response=True)
+            except ServiceValidationError as err: assert str(err), act
+            await hass.async_block_till_done(); dd = j.runtime_data; today = dt_util.now().date(); S = lambda k: hass.states.get(f"sensor.krwiodawca_{n}_{k}")
+            plans = [x for x in dd.donations if x.planned]; past = [x for x in dd.donations if not x.planned]
+            assert len(plans) <= 1 and len({x.id for x in dd.donations}) == len(dd.donations) and all(x.day <= today for x in past), (step, act)
+            assert float(S("total").state) == round(sum(x.total for x in past) / 1000, 3) and S("planned").state == (plans[0].day.isoformat() if plans else "unknown"), (step, act)
+            assert not [s for s in hass.states.async_all() if n in s.entity_id and s.state == "unavailable" and not s.entity_id.startswith("button.")], (step, act)
+            EX.report("Jan", sex, None, 0, list(dd.donations), dt_util.now()) if step % 25 == 0 else None
+            assert len(EX.from_csv(EX.to_csv(dd.donations, today), today)) == len(past), (step, act)
+        assert await hass.config_entries.async_unload(j.entry_id)
